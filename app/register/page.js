@@ -23,11 +23,13 @@ export default function Register() {
     e.preventDefault()
     setIsSubmitting(true)
 
+    // Validation
     if (password !== confirmPassword) {
       Swal.fire({
         icon: 'error',
         title: 'รหัสผ่านไม่ตรงกัน',
-        text: 'กรุณากรอกรหัสผ่านให้ตรงกัน',
+        text: 'กรุณากรอกรหัสผ่านยืนยันให้ถูกต้อง',
+        confirmButtonColor: '#764ba2'
       })
       setIsSubmitting(false)
       return
@@ -37,14 +39,16 @@ export default function Register() {
       Swal.fire({
         icon: 'warning',
         title: 'ยังไม่ยอมรับเงื่อนไข',
-        text: 'กรุณายอมรับเงื่อนไขก่อนสมัครสมาชิก',
+        text: 'กรุณายอมรับข้อกำหนดและเงื่อนไขก่อนสมัครสมาชิก',
+        confirmButtonColor: '#764ba2'
       })
       setIsSubmitting(false)
       return
     }
 
     try {
-      const res = await fetch('https://backend-nextjs-virid.vercel.app/api/users', {
+      // ✅ ใช้ API ใหม่
+      const res = await fetch('https://backend-kohl-gamma-99.vercel.app/api/users', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -66,35 +70,42 @@ export default function Register() {
       if (res.ok) {
         Swal.fire({
           icon: 'success',
-          title: 'สมัครสมาชิกสำเร็จ',
-          text: 'คุณสามารถเข้าสู่ระบบได้แล้ว',
+          title: 'สมัครสมาชิกสำเร็จ!',
+          text: 'บัญชีของคุณถูกสร้างเรียบร้อยแล้ว',
           confirmButtonText: 'ไปที่หน้า Login',
+          confirmButtonColor: '#667eea',
+          timer: 2000
         }).then(() => {
-          // Reset form
-          setFirstname('')
-          setFullname('')
-          setLastname('')
-          setUsername('')
-          setPassword('')
-          setConfirmPassword('')
-          setAddress('')
-          setSex('')
-          setBirthday('')
-          setAgreed(false)
-          router.push('/login1')
+          router.push('/login1') // หรือ path ที่ถูกต้องของหน้า login
         })
+        
+        // Reset Form
+        setFirstname('')
+        setFullname('')
+        setLastname('')
+        setUsername('')
+        setPassword('')
+        setConfirmPassword('')
+        setAddress('')
+        setSex('')
+        setBirthday('')
+        setAgreed(false)
+
       } else {
         Swal.fire({
           icon: 'error',
           title: 'เกิดข้อผิดพลาด',
           text: data.message || 'ไม่สามารถสมัครสมาชิกได้',
+          confirmButtonColor: '#764ba2'
         })
       }
     } catch (error) {
+      console.error('Registration Error:', error)
       Swal.fire({
         icon: 'error',
-        title: 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้',
-        text: 'กรุณาลองใหม่ภายหลัง',
+        title: 'ข้อผิดพลาดเครือข่าย',
+        text: 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาลองใหม่ภายหลัง',
+        confirmButtonColor: '#764ba2'
       })
     } finally {
       setIsSubmitting(false)
@@ -113,38 +124,39 @@ export default function Register() {
       <div className="card">
         <div className="card-header">
           <div className="icon-wrapper">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
               <circle cx="9" cy="7" r="4"></circle>
-              <path d="m22 21-3-3m0 0a4 4 0 0 0 0-6 4 4 0 0 0 0 6z"></path>
+              <line x1="19" y1="8" x2="19" y2="14"></line>
+              <line x1="22" y1="11" x2="16" y2="11"></line>
             </svg>
           </div>
           <h3 className="card-title">Create Account</h3>
-          <p className="card-subtitle">กรุณากรอกข้อมูลให้ครบถ้วน</p>
+          <p className="card-subtitle">กรุณากรอกข้อมูลให้ครบถ้วนเพื่อเริ่มต้นใช้งาน</p>
         </div>
         
         <div className="form-container">
           <div className="form-grid">
-            {/* Firstname */}
+            
+            {/* Title */}
             <div className="form-group">
               <label htmlFor="firstname">
-                <span className="label-icon">👤</span>
-                Firstname
+                <span className="label-icon">👤</span> คำนำหน้า
               </label>
               <div className="input-wrapper">
                 <select
                   id="firstname"
-                  name="firstname"
                   className="form-control select-control"
                   value={firstname}
                   onChange={(e) => setFirstname(e.target.value)}
                   required
                 >
-                  <option value="" disabled hidden>Select Firstname</option>
-                  <option value="Mr.">นาย</option>
-                  <option value="Ms.">นาง</option>
-                  <option value="Mrs.">นางสาว</option>
-                  <option value="Other">อื่นๆ</option>
+                  <option value="" disabled hidden>เลือกคำนำหน้า</option>
+                  <option value="นาย">นาย</option>
+                  <option value="นาง">นาง</option>
+                  <option value="นางสาว">นางสาว</option>
+                  <option value="เด็กชาย">เด็กชาย</option>
+                  <option value="เด็กหญิง">เด็กหญิง</option>
                 </select>
               </div>
             </div>
@@ -152,18 +164,16 @@ export default function Register() {
             {/* Fullname */}
             <div className="form-group">
               <label htmlFor="fullname">
-                <span className="label-icon">✏️</span>
-                Full Name
+                <span className="label-icon">✏️</span> ชื่อจริง
               </label>
               <div className="input-wrapper">
                 <input
                   type="text"
                   id="fullname"
-                  name="fullname"
                   className="form-control"
                   value={fullname}
                   onChange={(e) => setFullname(e.target.value)}
-                  placeholder="Full Name"
+                  placeholder="กรอกชื่อจริง"
                   required
                 />
               </div>
@@ -172,18 +182,16 @@ export default function Register() {
             {/* Lastname */}
             <div className="form-group">
               <label htmlFor="lastname">
-                <span className="label-icon">📝</span>
-                Last Name
+                <span className="label-icon">📝</span> นามสกุล
               </label>
               <div className="input-wrapper">
                 <input
                   type="text"
                   id="lastname"
-                  name="lastname"
                   className="form-control"
                   value={lastname}
                   onChange={(e) => setLastname(e.target.value)}
-                  placeholder="Last Name"
+                  placeholder="กรอกนามสกุล"
                   required
                 />
               </div>
@@ -192,18 +200,16 @@ export default function Register() {
             {/* Username */}
             <div className="form-group">
               <label htmlFor="username">
-                <span className="label-icon">🏷️</span>
-                Username
+                <span className="label-icon">🏷️</span> ชื่อผู้ใช้ (Username)
               </label>
               <div className="input-wrapper">
                 <input
                   type="text"
                   id="username"
-                  name="username"
                   className="form-control"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder="Username"
+                  placeholder="ตั้งชื่อผู้ใช้"
                   required
                 />
               </div>
@@ -212,19 +218,18 @@ export default function Register() {
             {/* Password */}
             <div className="form-group">
               <label htmlFor="password">
-                <span className="label-icon">🔐</span>
-                Password
+                <span className="label-icon">🔐</span> รหัสผ่าน
               </label>
               <div className="input-wrapper">
                 <input
                   type="password"
                   id="password"
-                  name="password"
                   className="form-control"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Password"
+                  placeholder="ตั้งรหัสผ่าน"
                   required
+                  minLength={6}
                 />
               </div>
             </div>
@@ -232,38 +237,34 @@ export default function Register() {
             {/* Confirm Password */}
             <div className="form-group">
               <label htmlFor="confirmPassword">
-                <span className="label-icon">🔒</span>
-                Confirm Password
+                <span className="label-icon">✅</span> ยืนยันรหัสผ่าน
               </label>
               <div className="input-wrapper">
                 <input
                   type="password"
                   id="confirmPassword"
-                  name="confirmPassword"
                   className="form-control"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Confirm Password"
+                  placeholder="กรอกรหัสผ่านอีกครั้ง"
                   required
                 />
               </div>
             </div>
 
-            {/* Address */}
+            {/* Address (Full Width) */}
             <div className="form-group full-width">
               <label htmlFor="address">
-                <span className="label-icon">🏠</span>
-                Address
+                <span className="label-icon">🏠</span> ที่อยู่
               </label>
               <div className="input-wrapper">
                 <input
                   type="text"
                   id="address"
-                  name="address"
                   className="form-control"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  placeholder="Address"
+                  placeholder="กรอกที่อยู่ปัจจุบัน"
                   required
                 />
               </div>
@@ -272,19 +273,17 @@ export default function Register() {
             {/* Sex */}
             <div className="form-group">
               <label htmlFor="sex">
-                <span className="label-icon">⚥</span>
-                Sex
+                <span className="label-icon">⚥</span> เพศ
               </label>
               <div className="input-wrapper">
                 <select
                   id="sex"
-                  name="sex"
                   className="form-control select-control"
                   value={sex}
                   onChange={(e) => setSex(e.target.value)}
                   required
                 >
-                  <option value="" disabled hidden>Select sex</option>
+                  <option value="" disabled hidden>เลือกเพศ</option>
                   <option value="ชาย">ชาย</option>
                   <option value="หญิง">หญิง</option>
                   <option value="อื่นๆ">อื่นๆ</option>
@@ -295,14 +294,12 @@ export default function Register() {
             {/* Birthday */}
             <div className="form-group">
               <label htmlFor="birthday">
-                <span className="label-icon">🎂</span>
-                Birthday
+                <span className="label-icon">🎂</span> วันเกิด
               </label>
               <div className="input-wrapper">
                 <input
                   type="date"
                   id="birthday"
-                  name="birthday"
                   className="form-control"
                   value={birthday}
                   onChange={(e) => setBirthday(e.target.value)}
@@ -322,7 +319,7 @@ export default function Register() {
                 className="checkbox-input"
               />
               <span className="checkbox-custom"></span>
-              <span className="checkbox-text">ฉันยอมรับข้อกำหนดและเงื่อนไข</span>
+              <span className="checkbox-text">ฉันยอมรับ <span style={{color: '#667eea', fontWeight: 'bold'}}>ข้อกำหนดและเงื่อนไข</span></span>
             </label>
           </div>
 
@@ -342,7 +339,7 @@ export default function Register() {
               ) : (
                 <>
                   <span className="button-icon">🚀</span>
-                  สมัครสมาชิก!
+                  สมัครสมาชิก
                 </>
               )}
             </button>
@@ -351,18 +348,17 @@ export default function Register() {
           {/* Login Link */}
           <div className="login-link-container">
             <p className="login-text">
-              คุณมีบัญชีแล้วใช่ไหม?{" "}
+              มีบัญชีอยู่แล้ว?{" "}
               <Link href="/login1" className="login-link">
-                กลับไปที่หน้า Login
+                เข้าสู่ระบบ
               </Link>
             </p>
           </div>
         </div>
       </div>
+
       <style jsx>{`
-        * {
-          box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         .page-wrapper {
           min-height: 100vh;
@@ -373,425 +369,151 @@ export default function Register() {
           padding: 20px;
           position: relative;
           overflow: hidden;
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
 
-        .floating-shapes {
-          position: absolute;
-          top: 0;
-          left: 0;
-          width: 100%;
-          height: 100%;
-          pointer-events: none;
-          z-index: 1;
-        }
-
-        .shape {
-          position: absolute;
-          border-radius: 50%;
-          background: rgba(255, 255, 255, 0.1);
-          animation: float 6s ease-in-out infinite;
-        }
-
-        .shape-1 {
-          width: 80px;
-          height: 80px;
-          top: 10%;
-          left: 10%;
-          animation-delay: 0s;
-        }
-
-        .shape-2 {
-          width: 120px;
-          height: 120px;
-          top: 70%;
-          left: 80%;
-          animation-delay: 2s;
-        }
-
-        .shape-3 {
-          width: 60px;
-          height: 60px;
-          top: 20%;
-          left: 85%;
-          animation-delay: 4s;
-        }
-
-        .shape-4 {
-          width: 100px;
-          height: 100px;
-          top: 80%;
-          left: 15%;
-          animation-delay: 1s;
-        }
-
-        @keyframes float {
-          0%, 100% { transform: translateY(0px) rotate(0deg); }
-          50% { transform: translateY(-20px) rotate(180deg); }
-        }
+        .floating-shapes { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+        .shape { position: absolute; border-radius: 50%; background: rgba(255, 255, 255, 0.1); animation: float 6s ease-in-out infinite; }
+        .shape-1 { width: 80px; height: 80px; top: 10%; left: 10%; animation-delay: 0s; }
+        .shape-2 { width: 120px; height: 120px; top: 70%; left: 80%; animation-delay: 2s; }
+        .shape-3 { width: 60px; height: 60px; top: 20%; left: 85%; animation-delay: 4s; }
+        .shape-4 { width: 100px; height: 100px; top: 80%; left: 15%; animation-delay: 1s; }
+        @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-20px); } }
 
         .card {
           background: rgba(255, 255, 255, 0.95);
           backdrop-filter: blur(20px);
-          border: 1px solid rgba(255, 255, 255, 0.2);
           border-radius: 24px;
           padding: 0;
           max-width: 700px;
           width: 100%;
-          box-shadow: 
-            0 25px 45px rgba(0, 0, 0, 0.1),
-            0 0 0 1px rgba(255, 255, 255, 0.05);
+          box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
           position: relative;
           z-index: 2;
           overflow: hidden;
-          animation: slideUp 0.6s ease-out;
+          animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
         }
-
-        @keyframes slideUp {
-          from {
-            opacity: 0;
-            transform: translateY(30px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
 
         .card-header {
           background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
           color: white;
-          padding: 32px;
+          padding: 40px 30px;
           text-align: center;
           position: relative;
         }
-
-        .card-header::before {
-          content: '';
-          position: absolute;
-          top: 0;
-          left: 0;
-          right: 0;
-          bottom: 0;
-          background: radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.2), transparent 50%);
-          pointer-events: none;
+        .card-header::after {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            left: 0;
+            right: 0;
+            height: 40px;
+            background: #fff;
+            border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+            transform: scaleX(1.5);
         }
 
         .icon-wrapper {
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          width: 80px;
-          height: 80px;
+          width: 64px;
+          height: 64px;
           background: rgba(255, 255, 255, 0.2);
-          border-radius: 50%;
+          border-radius: 20px;
           margin-bottom: 16px;
-          animation: bounce 2s infinite;
+          backdrop-filter: blur(5px);
+          box-shadow: 0 8px 16px rgba(0,0,0,0.1);
         }
 
-        @keyframes bounce {
-          0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
-          40% { transform: translateY(-10px); }
-          60% { transform: translateY(-5px); }
-        }
+        .card-title { font-size: 28px; font-weight: 800; margin: 0 0 8px 0; letter-spacing: -0.5px; }
+        .card-subtitle { font-size: 15px; opacity: 0.9; margin: 0; font-weight: 400; }
 
-        .card-title {
-          font-size: 32px;
-          font-weight: 700;
-          margin: 0 0 8px 0;
-          letter-spacing: 0.5px;
-        }
-
-        .card-subtitle {
-          font-size: 16px;
-          opacity: 0.9;
-          margin: 0;
-          font-weight: 300;
-        }
-
-        .form-container {
-          padding: 32px;
-        }
-
-        .form-grid {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 24px;
-          margin-bottom: 32px;
-        }
-
-        .form-group {
-          display: flex;
-          flex-direction: column;
-        }
-
-        .form-group.full-width {
-          grid-column: 1 / -1;
-        }
+        .form-container { padding: 40px; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group.full-width { grid-column: 1 / -1; }
 
         label {
-          display: flex;
-          align-items: center;
-          font-weight: 600;
-          margin-bottom: 8px;
-          font-size: 16px;
-          color: #4a5568;
-          gap: 8px;
+          display: flex; align-items: center; font-weight: 600; margin-bottom: 8px; font-size: 14px; color: #4a5568; gap: 6px;
         }
-
-        .label-icon {
-          font-size: 18px;
-        }
-
-        .input-wrapper {
-          position: relative;
-        }
+        .label-icon { font-size: 16px; }
 
         .form-control {
           width: 100%;
-          padding: 16px 20px;
-          font-size: 16px;
+          padding: 12px 16px;
+          font-size: 15px;
           border: 2px solid #e2e8f0;
           border-radius: 12px;
-          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+          transition: all 0.2s ease;
           outline: none;
-          font-weight: 500;
-          background: #fff;
+          background: #f8fafc;
           color: #2d3748;
         }
-
         .form-control:focus {
           border-color: #667eea;
-          box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-          transform: translateY(-2px);
+          background: #fff;
+          box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
         }
-
-        .form-control::placeholder {
-          color: #a0aec0;
-          font-weight: 400;
-        }
-
         .select-control {
-          cursor: pointer;
-          background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
-          background-position: right 16px center;
-          background-repeat: no-repeat;
-          background-size: 16px;
-          padding-right: 48px;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236b7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 16px;
         }
 
-        .checkbox-group {
-          margin-bottom: 32px;
-        }
-
-        .checkbox-label {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          cursor: pointer;
-          font-size: 16px;
-          color: #4a5568;
-          font-weight: 500;
-        }
-
-        .checkbox-input {
-          display: none;
-        }
-
+        .checkbox-group { margin-bottom: 30px; display: flex; justify-content: center; }
+        .checkbox-label { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 15px; color: #4a5568; user-select: none; }
+        .checkbox-input { display: none; }
         .checkbox-custom {
-          width: 24px;
-          height: 24px;
-          border: 2px solid #e2e8f0;
+          width: 22px; height: 22px;
+          border: 2px solid #cbd5e0;
           border-radius: 6px;
           position: relative;
-          transition: all 0.3s ease;
+          transition: all 0.2s;
           background: #fff;
         }
-
         .checkbox-input:checked + .checkbox-custom {
-          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          background: #667eea;
           border-color: #667eea;
         }
-
         .checkbox-input:checked + .checkbox-custom::after {
-          content: '✓';
-          position: absolute;
-          top: 50%;
-          left: 50%;
-          transform: translate(-50%, -50%);
-          color: white;
-          font-size: 14px;
-          font-weight: bold;
-        }
-
-        .checkbox-text {
-          flex: 1;
-        }
-
-        .button-container {
-          text-align: center;
-          margin-bottom: 24px;
+          content: '✓'; position: absolute; top: 50%; left: 50%;
+          transform: translate(-50%, -50%); color: white; font-size: 14px; font-weight: bold;
         }
 
         .btn-submit {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          gap: 12px;
-          padding: 18px 48px;
-          font-size: 18px;
-          font-weight: 700;
+          width: 100%;
+          display: flex; align-items: center; justify-content: center; gap: 10px;
+          padding: 16px;
+          font-size: 16px; font-weight: 700;
           color: white;
           background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-          border: none;
-          border-radius: 50px;
+          border: none; border-radius: 12px;
           cursor: pointer;
-          box-shadow: 
-            0 10px 25px rgba(102, 126, 234, 0.3),
-            0 0 0 1px rgba(255, 255, 255, 0.05);
-          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-          position: relative;
-          overflow: hidden;
-          min-width: 200px;
-          min-height: 56px;
+          transition: transform 0.2s, box-shadow 0.2s;
+          box-shadow: 0 4px 6px -1px rgba(102, 126, 234, 0.4);
         }
-
-        .btn-submit::before {
-          content: '';
-          position: absolute;
-          top: 0;
-          left: -100%;
-          width: 100%;
-          height: 100%;
-          background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-          transition: left 0.5s;
-        }
-
-        .btn-submit:hover::before {
-          left: 100%;
-        }
-
-        .btn-submit:hover {
-          transform: translateY(-3px);
-          box-shadow: 
-            0 20px 35px rgba(102, 126, 234, 0.4),
-            0 0 0 1px rgba(255, 255, 255, 0.1);
-        }
-
-        .btn-submit:active {
-          transform: translateY(-1px);
-        }
-
-        .btn-submit.submitting {
-          pointer-events: none;
-          opacity: 0.8;
-        }
-
-        .button-icon {
-          font-size: 20px;
-        }
-
+        .btn-submit:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(102, 126, 234, 0.5); }
+        .btn-submit:disabled { opacity: 0.7; cursor: not-allowed; }
         .button-spinner {
-          width: 20px;
-          height: 20px;
-          border: 2px solid rgba(255, 255, 255, 0.3);
-          border-top: 2px solid white;
-          border-radius: 50%;
-          animation: spin 1s linear infinite;
+          width: 20px; height: 20px;
+          border: 2px solid rgba(255,255,255,0.3); border-top: 2px solid #fff;
+          border-radius: 50%; animation: spin 1s linear infinite;
         }
+        @keyframes spin { to { transform: rotate(360deg); } }
 
-        @keyframes spin {
-          0% { transform: rotate(0deg); }
-          100% { transform: rotate(360deg); }
-        }
+        .login-link-container { text-align: center; margin-top: 24px; }
+        .login-text { color: #718096; font-size: 15px; }
+        .login-link { color: #667eea; text-decoration: none; font-weight: 600; margin-left: 5px; }
+        .login-link:hover { text-decoration: underline; color: #5a67d8; }
 
-        .login-link-container {
-          text-align: center;
-        }
-
-        .login-text {
-          color: #718096;
-          font-size: 16px;
-          margin: 0;
-        }
-
-        .login-link {
-          color: #667eea;
-          text-decoration: none;
-          font-weight: 600;
-          transition: all 0.3s ease;
-          cursor: pointer;
-        }
-
-        .login-link:hover {
-          color: #764ba2;
-          text-decoration: underline;
-        }
-
-        /* Responsive Design */
         @media (max-width: 768px) {
-          .page-wrapper {
-            padding: 16px;
-          }
-
-          .card {
-            max-width: 100%;
-          }
-
-          .card-header {
-            padding: 24px;
-          }
-
-          .card-title {
-            font-size: 28px;
-          }
-
-          .form-container {
-            padding: 24px;
-          }
-
-          .form-grid {
-            grid-template-columns: 1fr;
-            gap: 20px;
-          }
-
-          .form-group.full-width {
-            grid-column: 1;
-          }
-
-          .btn-submit {
-            padding: 16px 32px;
-            font-size: 16px;
-            min-width: 180px;
-          }
-
-          .shape {
-            display: none;
-          }
-        }
-
-        @media (max-width: 480px) {
-          .card-header {
-            padding: 20px;
-          }
-
-          .card-title {
-            font-size: 24px;
-          }
-
-          .form-container {
-            padding: 20px;
-          }
-
-          .form-control {
-            padding: 14px 16px;
-            font-size: 15px;
-          }
-
-          .btn-submit {
-            padding: 14px 28px;
-            font-size: 15px;
-            min-width: 160px;
-          }
+          .form-grid { grid-template-columns: 1fr; gap: 16px; }
+          .card-header { padding: 30px 20px; }
+          .form-container { padding: 30px 20px; }
         }
       `}</style>
     </div>

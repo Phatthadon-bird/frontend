@@ -11,11 +11,11 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
+    // ตรวจสอบว่าล็อกอินอยู่แล้วหรือไม่
     const isLoggedIn = localStorage.getItem('isLoggedIn');
-    const isAdmin = localStorage.getItem('isAdmin');
-    if (isLoggedIn) {
-      if (isAdmin === 'true') router.replace('/admin/users');
-      else router.replace('/');
+    if (isLoggedIn === 'true') {
+      // ถ้าล็อกอินแล้ว ให้ไปหน้าจัดการ User เลย (User CRUD)
+      router.replace('/admin/users');
     }
   }, [router]);
 
@@ -28,11 +28,17 @@ export default function LoginPage() {
     e.preventDefault();
 
     if (!formData.username || !formData.password) {
-      Swal.fire({ icon: 'warning', title: 'กรุณากรอกข้อมูล', text: 'กรุณากรอกชื่อผู้ใช้และรหัสผ่าน' });
+      Swal.fire({ 
+        icon: 'warning', 
+        title: 'กรุณากรอกข้อมูล', 
+        text: 'กรุณากรอกชื่อผู้ใช้และรหัสผ่าน' 
+      });
       return;
     }
 
     setIsLoading(true);
+    
+    // แสดง Loading
     Swal.fire({
       title: 'กำลังเข้าสู่ระบบ...',
       allowOutsideClick: false,
@@ -40,41 +46,56 @@ export default function LoginPage() {
     });
 
     try {
-      // ตรวจสอบ admin local
-      if (formData.username === 'admin' && formData.password === '1234') {
-        localStorage.setItem('isLoggedIn', 'true');
-        localStorage.setItem('isAdmin', 'true');
-        localStorage.setItem('username', formData.username);
-        Swal.close();
-        await Swal.fire({ icon: 'success', title: 'เข้าสู่ระบบสำเร็จ!', text: `ยินดีต้อนรับ ${formData.username}`, timer: 2000, showConfirmButton: false });
-        router.replace('/admin/users');
-        return;
-      }
-      // กรณี user ปกติ ใช้ API
-      const res = await fetch('https://backend-nextjs-virid.vercel.app/api/auth/login', {
+      // เรียก API Login (ใช้ API ตัวใหม่ล่าสุด)
+      const res = await fetch('https://backend-kohl-gamma-99.vercel.app/api/auth/login', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        headers: { 
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          username: formData.username,
+          password: formData.password
+        }),
       });
 
       const data = await res.json();
-      console.log('API response:', data);
 
-      if (res.ok && data.token) {
-        localStorage.setItem('token', data.token);
+      if (res.ok) {
+        // บันทึก Token และสถานะ
+        localStorage.setItem('token', data.token); // เก็บ Bearer Token
         localStorage.setItem('isLoggedIn', 'true');
-        localStorage.setItem('username', data.username || formData.username);
-        localStorage.setItem('isAdmin', data.isAdmin ? 'true' : 'false');
+        localStorage.setItem('username', data.user?.username || formData.username);
+        
+        // ลบข้อมูล isAdmin เดิมออก (ถ้ามีค้างอยู่) เพื่อกันสับสน
+        localStorage.removeItem('isAdmin');
+
         Swal.close();
-        await Swal.fire({ icon: 'success', title: 'เข้าสู่ระบบสำเร็จ!', text: `ยินดีต้อนรับ ${data.username || formData.username}`, timer: 2000, showConfirmButton: false });
-        if (data.isAdmin) router.replace('/admin/users');
-        else router.replace('/');
+        await Swal.fire({ 
+          icon: 'success', 
+          title: 'เข้าสู่ระบบสำเร็จ!', 
+          text: `ยินดีต้อนรับ ${data.user?.fullname || formData.username}`, 
+          timer: 1500, 
+          showConfirmButton: false 
+        });
+
+        // ✅ Redirect ทุกคนที่ล็อกอินผ่าน ไปหน้า User CRUD ทันที
+        router.replace('/admin/users');
+
       } else {
-        Swal.fire({ icon: 'error', title: '❌ ล็อกอินไม่สำเร็จ', text: data.message || 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง' });
+        Swal.fire({ 
+          icon: 'error', 
+          title: 'ล็อกอินไม่สำเร็จ', 
+          text: data.message || 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง' 
+        });
       }
     } catch (err) {
       console.error('Login error:', err);
-      Swal.fire({ icon: 'error', title: '❌ เกิดข้อผิดพลาด', text: 'ไม่สามารถเข้าสู่ระบบได้ โปรดลองใหม่' });
+      Swal.fire({ 
+        icon: 'error', 
+        title: 'เกิดข้อผิดพลาด', 
+        text: 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้' 
+      });
     } finally {
       setIsLoading(false);
     }
@@ -101,7 +122,7 @@ export default function LoginPage() {
             </div>
           </div>
           <h1>เข้าสู่ระบบ</h1>
-          <p>เข้าสู่บัญชีของคุณ</p>
+          <p>เข้าสู่บัญชีเพื่อจัดการข้อมูล</p>
         </div>
         
         <form onSubmit={handleLogin} className="login-form">

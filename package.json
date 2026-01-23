@@ -17,7 +17,7 @@
     "bootstrap-icons": "^1.13.1",
     "framer-motion": "^12.23.9",
     "lucide-react": "^0.540.0",
-    "next": "^15.4.3",
+    "next": "^16.1.4",
     "nodemailer": "^7.0.5",
     "qrcode.react": "^4.2.0",
     "react": "^19.1.0",
